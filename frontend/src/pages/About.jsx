@@ -129,7 +129,7 @@ export default function About() {
           </p>
           <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="btn-white-cta group">
             <MessageCircle className="h-5 w-5 transition-transform group-hover:scale-110" /> 
-            <span>Contact Us on WhatsApp (+92 3355708704)</span>
+            <span>Contact Us on WhatsApp (+92 3140576843)</span>
           </a>
         </div>
       </motion.section>
