@@ -13,7 +13,7 @@ export default function AddProduct() {
   const [formData, setFormData] = useState({
     name: '',
     sku: '',
-    brand: 'Ahmed Moblie',
+    brand: 'Ahmed Mobile',
     category_id: '',
     price: '',
     old_price: '',

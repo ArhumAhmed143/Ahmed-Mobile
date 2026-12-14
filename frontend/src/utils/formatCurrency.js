@@ -1,5 +1,5 @@
 /**
- * Centralized Currency Formatter for Ahmed Moblie (PKR)
+ * Centralized Currency Formatter for Ahmed Mobile (PKR)
  * Formats numbers into Pakistani Rupees (e.g. ₨2,500, ₨12,000)
  */
 export function formatCurrency(amount) {

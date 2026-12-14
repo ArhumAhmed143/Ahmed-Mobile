@@ -4,6 +4,9 @@ import { useShop } from '../context/ShopContext';
 import { api } from '../services/api';
 import { formatCurrency } from '../utils/formatCurrency';
 import { ArrowLeft, ShieldCheck, ShoppingBag, AlertCircle, CheckCircle2, CreditCard, Landmark, Wallet, Truck, Lock, Copy, Check, Smartphone } from 'lucide-react';
+import { motion } from 'framer-motion';
+import PageTransition from '../components/animations/PageTransition';
+import AnimatedHeading from '../components/AnimatedHeading';
 
 export default function Checkout() {
   const navigate = useNavigate();
@@ -47,7 +50,7 @@ export default function Checkout() {
 
   if (cart.length === 0) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-20 text-center space-y-6">
+      <PageTransition className="max-w-4xl mx-auto px-4 py-20 text-center space-y-6">
         <div className="w-16 h-16 rounded-2xl gold-gradient-bg mx-auto flex items-center justify-center text-black shadow-[0_0_30px_rgba(212,175,55,0.4)]">
           <ShoppingBag className="w-8 h-8" />
         </div>
@@ -60,7 +63,7 @@ export default function Checkout() {
           <ArrowLeft className="w-4 h-4" />
           <span>Shop Catalog</span>
         </Link>
-      </div>
+      </PageTransition>
     );
   }
 
@@ -129,7 +132,7 @@ export default function Checkout() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-6 sm:space-y-8">
+    <PageTransition className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-6 sm:space-y-8">
 
       {/* Back Link */}
       <Link
@@ -141,9 +144,11 @@ export default function Checkout() {
       </Link>
 
       <div>
-        <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight gold-gradient-text">
-          GUEST CHECKOUT & PAYMENT
-        </h1>
+        <AnimatedHeading
+          as="h1"
+          text="GUEST CHECKOUT & PAYMENT"
+          className="text-2xl sm:text-3xl font-black uppercase tracking-tight gold-gradient-text"
+        />
         <p className="text-xs text-slate-400 mt-1">
           Complete your delivery details and select your preferred secure payment method.
         </p>
@@ -485,10 +490,11 @@ export default function Checkout() {
           </div>
 
           {/* Submit CTA */}
-          <button
+          <motion.button
+            whileTap={{ scale: 0.98 }}
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 sm:py-4 rounded-xl gold-gradient-bg text-white font-extrabold text-xs uppercase tracking-wider shadow-[0_0_20px_rgba(167,139,250,0.3)] hover:shadow-[0_0_30px_rgba(167,139,250,0.5)] transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+            className="w-full py-3.5 sm:py-4 rounded-xl gold-gradient-bg text-white font-extrabold text-xs uppercase tracking-wider shadow-[0_0_20px_rgba(167,139,250,0.3)] hover:shadow-[0_0_30px_rgba(167,139,250,0.5)] transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
           >
             {loading ? (
               <>
@@ -501,7 +507,7 @@ export default function Checkout() {
                 <span>{paymentMethod === 'cod' ? 'Place Order (COD)' : 'Place Order & Pay'}</span>
               </>
             )}
-          </button>
+          </motion.button>
 
           <div className="flex items-center gap-2 text-[10px] text-slate-400 justify-center">
             <ShieldCheck className="w-4 h-4 text-[#a78bfa]" />
@@ -512,6 +518,6 @@ export default function Checkout() {
 
       </form>
 
-    </div>
+    </PageTransition>
   );
 }

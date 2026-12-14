@@ -30,7 +30,7 @@ export default function AdminLayout() {
   const navItems = [
     { name: 'Dashboard', path: '/admin', icon: LayoutDashboard },
     { name: 'Products', path: '/admin/products', icon: Package },
-    { name: '⚡ Flash Deals', path: '/admin/flash-deals', icon: Zap },
+    { name: 'Flash Deals', path: '/admin/flash-deals', icon: Zap },
     { name: 'Deals Management', path: '/admin/deals', icon: Tag },
     { name: 'Categories', path: '/admin/categories', icon: Layers },
     { name: 'Add Product', path: '/admin/products/add', icon: PlusCircle },
@@ -56,7 +56,7 @@ export default function AdminLayout() {
             <Logo className="w-10 h-10" />
             <div className="flex flex-col min-w-fit shrink-0">
               <span className="whitespace-nowrap text-lg font-black tracking-tight gold-gradient-text">
-                <span className="whitespace-nowrap">AHMED</span> <span className="whitespace-nowrap">MOBLIE</span>
+                <span className="whitespace-nowrap">AHMED</span> <span className="whitespace-nowrap">MOBILE</span>
               </span>
               <span className="whitespace-nowrap text-[9px] uppercase tracking-widest text-amber-300/80 font-bold -mt-1">
                 Admin Panel
@@ -122,7 +122,7 @@ export default function AdminLayout() {
             </button>
             
             <h2 className="text-sm sm:text-base md:text-lg font-extrabold uppercase tracking-wider gold-gradient-text truncate">
-              Ahmed Moblie Control Center
+              Ahmed Mobile Administration
             </h2>
           </div>
 
@@ -165,7 +165,7 @@ export default function AdminLayout() {
                     <div className="flex items-center gap-2.5">
                       <Logo className="w-8 h-8" />
                       <span className="whitespace-nowrap font-bold tracking-tight gold-gradient-text">
-                        <span className="whitespace-nowrap">AHMED</span> <span className="whitespace-nowrap">MOBLIE</span>
+                        <span className="whitespace-nowrap">AHMED</span> <span className="whitespace-nowrap">MOBILE</span>
                       </span>
                     </div>
                     <button onClick={() => setIsMobileSidebarOpen(false)} className="text-slate-400 p-1">

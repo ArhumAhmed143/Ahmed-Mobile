@@ -77,13 +77,13 @@ export default function AdminSettings() {
         <div className="glass-card gold-border-glow p-6 rounded-3xl space-y-4">
           <div className="flex items-center gap-3 border-b border-amber-500/20 pb-4">
             <Store className="w-5 h-5 text-[#D4AF37]" />
-            <h2 className="text-lg font-bold text-slate-100">Ahmed Moblie Store Configuration</h2>
+            <h2 className="text-lg font-bold text-slate-100">Ahmed Mobile Store Configuration</h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-1">
               <span className="text-slate-400 font-semibold">Store Brand Name</span>
-              <p className="text-slate-100 font-bold">Ahmed Moblie</p>
+              <p className="text-slate-100 font-bold">Ahmed Mobile</p>
             </div>
             <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-1">
               <span className="text-slate-400 font-semibold">Catalog Currency</span>

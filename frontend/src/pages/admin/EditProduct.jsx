@@ -16,7 +16,7 @@ export default function EditProduct() {
   const [formData, setFormData] = useState({
     name: '',
     sku: '',
-    brand: 'Ahmed Moblie',
+    brand: 'Ahmed Mobile',
     category_id: '',
     price: '',
     old_price: '',
@@ -49,7 +49,7 @@ export default function EditProduct() {
         setFormData({
           name: prod.name || '',
           sku: prod.sku || '',
-          brand: prod.brand || 'Ahmed Moblie',
+          brand: prod.brand || 'Ahmed Mobile',
           category_id: prod.category_id || '',
           price: prod.price || '',
           old_price: prod.old_price || prod.oldPrice || '',

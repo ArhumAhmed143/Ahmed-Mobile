@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Headphones, 
   Watch, 
@@ -42,8 +42,10 @@ const DEFAULT_PRODUCT_IMAGES = {
   'dual-magnetic-wireless-charger': '/uploads/products/product-1786175535394-205742837.jpeg'
 };
 
-export default function ProductImage({ imageUrl, productId, category, className = "h-48", iconSize = 48 }) {
+export default function ProductImage({ imageUrl, productId, category, className = "h-48", iconSize = 48, alt = "Product", loading = "lazy" }) {
   const [imgError, setImgError] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const imageRef = useRef(null);
 
   // Resolve target image: explicit prop image if valid string (path or HTTP URL), or fallback mapping by product ID/slug
   const validPropImage = (imageUrl && typeof imageUrl === 'string' && (imageUrl.startsWith('/') || imageUrl.startsWith('http')))
@@ -55,20 +57,30 @@ export default function ProductImage({ imageUrl, productId, category, className 
 
   useEffect(() => {
     setImgError(false);
+    const image = imageRef.current;
+    setIsLoaded(Boolean(image?.complete && image.naturalWidth > 0));
   }, [targetImage]);
 
   // If a real uploaded image path/URL is available and has not errored, display it
   if (targetImage && !imgError) {
     const src = targetImage.startsWith('http') ? targetImage : `${BACKEND_BASE}${targetImage}`;
     return (
-      <div className={`w-full ${className} rounded-2xl bg-slate-900 border border-amber-500/20 overflow-hidden flex items-center justify-center relative group`}>
+      <div className={`w-full ${className} rounded-2xl bg-slate-900 border border-violet-500/20 overflow-hidden flex items-center justify-center relative group`}>
+        {!isLoaded && (
+          <div className="absolute inset-0 skeleton-shimmer z-0" />
+        )}
         <img 
+          ref={imageRef}
           src={src} 
-          alt="Product" 
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          alt={alt} 
+          loading={loading}
+          onLoad={() => setIsLoaded(true)}
+          className={`w-full h-full object-cover transition-all duration-700 ease-out group-hover:scale-108 ${
+            isLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
+          }`}
           onError={() => setImgError(true)}
         />
-        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-[#D4AF37]/50 to-transparent" />
+        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-violet-500/50 to-transparent pointer-events-none" />
       </div>
     );
   }

@@ -4,6 +4,8 @@ import { api } from '../services/api';
 import { formatCurrency } from '../utils/formatCurrency';
 import { ShieldCheck, Clock, AlertCircle, ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
+import PageTransition from '../components/animations/PageTransition';
+import AnimatedHeading from '../components/AnimatedHeading';
 
 export default function PaymentProcessing() {
   const [searchParams] = useSearchParams();
@@ -24,7 +26,7 @@ export default function PaymentProcessing() {
   }, [orderId]);
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-8">
+    <PageTransition className="max-w-3xl mx-auto px-4 py-16 text-center space-y-8">
       
       {/* Icon Badge */}
       <motion.div
@@ -40,9 +42,11 @@ export default function PaymentProcessing() {
         <span className="px-3.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold uppercase tracking-wider">
           ORDER RECEIVED &bull; PAYMENT PENDING
         </span>
-        <h1 className="text-3xl font-black uppercase tracking-tight text-slate-100 mt-2">
-          LIVE NAYAPAY PAYMENT NOT CONFIGURED YET
-        </h1>
+        <AnimatedHeading
+          as="h1"
+          text="LIVE NAYAPAY PAYMENT NOT CONFIGURED YET"
+          className="text-3xl font-black uppercase tracking-tight text-slate-100 mt-2"
+        />
         <p className="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
           Your order has been received and payment status is <strong className="text-amber-400 uppercase font-mono">PENDING</strong>. Payment will be verified once official NayaPay merchant integration is configured.
         </p>
@@ -97,6 +101,6 @@ export default function PaymentProcessing() {
         <span>Order status remains Pending until verified by official gateway or admin</span>
       </div>
 
-    </div>
+    </PageTransition>
   );
 }

@@ -2,9 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 
 const messages = [
-  '🚚 Free Delivery on Orders Above Rs 3,000',
-  '🔥 Mega Sale — Upto 40% OFF',
-  '💳 Cash on Delivery Available All Over Pakistan'
+  'Complimentary delivery on orders above Rs 3,000',
+  'Shop the seasonal sale — save up to 40%',
+  'Cash on delivery available across Pakistan'
 ];
 
 export default function AnnouncementBar() {
@@ -19,7 +19,7 @@ export default function AnnouncementBar() {
   }, []);
 
   return (
-    <div className="relative z-50 flex h-8 sm:h-8.5 items-center justify-center overflow-hidden border-b border-black/10 bg-[#a78bfa] px-4 text-center text-[10px] font-bold tracking-wide text-[#0d0d0f] sm:text-xs">
+    <div className="store-promo-bar relative z-50 flex min-h-8 items-center justify-center overflow-hidden px-4 py-1 text-center text-[10px] font-semibold tracking-wide sm:text-xs">
       <AnimatePresence mode="wait" initial={false}>
         <motion.span
           key={messageIndex}

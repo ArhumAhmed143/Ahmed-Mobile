@@ -20,7 +20,7 @@ export default function AdminLoginPlaceholder() {
             ADMIN PORTAL ACCESS
           </h1>
           <p className="text-xs text-slate-400 leading-relaxed">
-            This route is reserved for Ahmed Moblie store administrators to manage products, orders, and system analytics.
+            This route is reserved for Ahmed Mobile store administrators to manage products, orders, and system analytics.
           </p>
         </div>
 

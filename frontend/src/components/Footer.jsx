@@ -11,7 +11,7 @@ export default function Footer() {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-80px' }}
       transition={{ duration: 0.6, ease: 'easeOut' }}
-      className="glass-card border-t border-violet-500/15 pt-12 sm:pt-20 pb-10 sm:pb-14 bg-[#121212] text-slate-400 text-xs"
+      className="store-footer border-t pt-12 pb-10 text-xs sm:pt-20 sm:pb-14"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10">
         
@@ -20,7 +20,7 @@ export default function Footer() {
           <Link to="/" className="flex min-w-fit shrink-0 items-center gap-3">
             <Logo className="w-10 h-10" />
             <span className="whitespace-nowrap text-2xl font-black tracking-tight gold-gradient-text">
-              <span className="whitespace-nowrap">AHMED</span> <span className="whitespace-nowrap">MOBLIE</span>
+            <span className="whitespace-nowrap">AHMED</span> <span className="whitespace-nowrap">MOBILE</span>
             </span>
           </Link>
 

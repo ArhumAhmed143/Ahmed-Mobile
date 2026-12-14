@@ -56,46 +56,57 @@ export default function CartDrawer() {
                   <p className="text-xs text-slate-500">Discover premium tech gear and add your favorite items!</p>
                 </div>
               ) : (
-                cart.map(({ product, quantity }) => (
-                  <div
-                    key={product.id}
-                    className="glass-card gold-border-glow p-4 rounded-xl flex items-center gap-4 relative"
-                  >
-                    <div className="w-16 h-16 shrink-0">
-                      <ProductImage productId={product.id} category={product.category} className="h-16" iconSize={24} />
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <h4 className="text-sm font-bold text-slate-100 truncate">{product.name}</h4>
-                      <p className="text-xs text-amber-400 font-mono mt-0.5">{formatCurrency(product.price)}</p>
-
-                      {/* Quantity Controls */}
-                      <div className="flex items-center gap-3 mt-2">
-                        <button
-                          onClick={() => updateQuantity(product.id, quantity - 1)}
-                          className="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-xs"
-                        >
-                          <Minus className="w-3 h-3" />
-                        </button>
-                        <span className="text-xs font-mono font-bold">{quantity}</span>
-                        <button
-                          onClick={() => updateQuantity(product.id, quantity + 1)}
-                          className="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-xs"
-                        >
-                          <Plus className="w-3 h-3" />
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Remove button */}
-                    <button
-                      onClick={() => removeFromCart(product.id)}
-                      className="text-slate-500 hover:text-red-400 p-1 transition-colors"
+                <AnimatePresence mode="popLayout">
+                  {cart.map(({ product, quantity }) => (
+                    <motion.div
+                      layout
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, x: 30, height: 0, marginBottom: 0, transition: { duration: 0.25 } }}
+                      key={product.id}
+                      className="glass-card gold-border-glow p-4 rounded-xl flex items-center gap-4 relative overflow-hidden"
                     >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                ))
+                      <div className="w-16 h-16 shrink-0">
+                        <ProductImage productId={product.id} category={product.category} className="h-16" iconSize={24} />
+                      </div>
+
+                      <div className="flex-1 min-w-0">
+                        <h4 className="text-sm font-bold text-slate-100 truncate">{product.name}</h4>
+                        <p className="text-xs text-amber-400 font-mono mt-0.5">{formatCurrency(product.price)}</p>
+
+                        {/* Quantity Controls */}
+                        <div className="flex items-center gap-3 mt-2">
+                          <motion.button
+                            whileTap={{ scale: 0.85 }}
+                            onClick={() => updateQuantity(product.id, quantity - 1)}
+                            className="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-xs cursor-pointer active:scale-90 transition-all"
+                          >
+                            <Minus className="w-3 h-3" />
+                          </motion.button>
+                          <span className="text-xs font-mono font-bold">{quantity}</span>
+                          <motion.button
+                            whileTap={{ scale: 0.85 }}
+                            onClick={() => updateQuantity(product.id, quantity + 1)}
+                            className="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-xs cursor-pointer active:scale-90 transition-all"
+                          >
+                            <Plus className="w-3 h-3" />
+                          </motion.button>
+                        </div>
+                      </div>
+
+                      {/* Remove button */}
+                      <motion.button
+                        whileHover={{ scale: 1.1 }}
+                        whileTap={{ scale: 0.85 }}
+                        onClick={() => removeFromCart(product.id)}
+                        className="text-slate-500 hover:text-red-400 p-1.5 rounded-lg hover:bg-red-500/10 transition-colors cursor-pointer"
+                        title="Remove item"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </motion.button>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
               )}
             </div>
 

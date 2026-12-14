@@ -3,6 +3,8 @@ import { useParams, Link } from 'react-router-dom';
 import { api } from '../services/api';
 import { CheckCircle2, ShoppingBag, Home, ShieldCheck } from 'lucide-react';
 import { motion } from 'framer-motion';
+import PageTransition from '../components/animations/PageTransition';
+import AnimatedHeading from '../components/AnimatedHeading';
 
 export default function PaymentSuccess() {
   const { orderId } = useParams();
@@ -23,7 +25,7 @@ export default function PaymentSuccess() {
   }, [orderId]);
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-8">
+    <PageTransition className="max-w-3xl mx-auto px-4 py-16 text-center space-y-8">
       
       <motion.div
         initial={{ scale: 0.8, opacity: 0 }}
@@ -38,9 +40,11 @@ export default function PaymentSuccess() {
         <span className="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold uppercase tracking-wider">
           PAYMENT VERIFIED & CONFIRMED
         </span>
-        <h1 className="text-3xl sm:text-4xl font-black uppercase tracking-tight gold-gradient-text mt-2">
-          PAYMENT SUCCESSFUL
-        </h1>
+        <AnimatedHeading
+          as="h1"
+          text="PAYMENT SUCCESSFUL"
+          className="text-3xl sm:text-4xl font-black uppercase tracking-tight gold-gradient-text mt-2"
+        />
         <p className="text-xs text-slate-300 max-w-md mx-auto">
           Your payment has been successfully verified server-side. Order #NXH-{orderId} is now marked as Paid and queued for fulfillment.
         </p>
@@ -92,6 +96,6 @@ export default function PaymentSuccess() {
         </Link>
       </div>
 
-    </div>
+    </PageTransition>
   );
 }

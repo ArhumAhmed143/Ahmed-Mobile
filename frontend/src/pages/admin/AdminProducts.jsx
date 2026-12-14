@@ -186,7 +186,7 @@ export default function AdminProducts() {
           rowNumber,
           name,
           sku,
-          brand: String(valueFor(row, 'brand') || 'Ahmed Moblie').trim(),
+          brand: String(valueFor(row, 'brand') || 'Ahmed Mobile').trim(),
           category_id: category.id,
           price,
           old_price: oldPrice,

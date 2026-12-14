@@ -32,12 +32,7 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-[#08080A] text-slate-100 flex items-center justify-center p-6 relative overflow-hidden selection:bg-[#D4AF37] selection:text-black">
-      
-      {/* Background Ambient Gold Glows */}
-      <div className="fixed top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-[#D4AF37]/10 blur-[150px] pointer-events-none rounded-full" />
-      <div className="fixed bottom-0 right-0 w-[400px] h-[300px] bg-[#B8860B]/10 blur-[160px] pointer-events-none rounded-full" />
-
+    <div className="admin-login-page min-h-screen text-slate-100 flex items-center justify-center p-6 selection:bg-[#D4AF37] selection:text-black">
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -49,7 +44,7 @@ export default function AdminLogin() {
         <div className="text-center space-y-3 mb-8">
           <Logo className="w-16 h-16 mx-auto" />
           <h1 className="whitespace-nowrap text-2xl font-black uppercase tracking-tight gold-gradient-text">
-            <span className="whitespace-nowrap">AHMED</span> <span className="whitespace-nowrap">MOBLIE</span>
+            <span className="whitespace-nowrap">AHMED</span> <span className="whitespace-nowrap">MOBILE</span>
           </h1>
           <p className="text-xs text-slate-400 font-medium tracking-wide flex items-center justify-center gap-1.5">
             <ShieldCheck className="w-4 h-4 text-[#D4AF37]" />

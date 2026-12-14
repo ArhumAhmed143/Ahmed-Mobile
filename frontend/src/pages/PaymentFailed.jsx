@@ -2,12 +2,14 @@ import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { XCircle, RefreshCw, ShoppingCart, ArrowLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
+import PageTransition from '../components/animations/PageTransition';
+import AnimatedHeading from '../components/AnimatedHeading';
 
 export default function PaymentFailed() {
   const { orderId } = useParams();
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-8">
+    <PageTransition className="max-w-3xl mx-auto px-4 py-16 text-center space-y-8">
       
       <motion.div
         initial={{ scale: 0.8, opacity: 0 }}
@@ -21,9 +23,11 @@ export default function PaymentFailed() {
         <span className="px-3 py-1 rounded-full bg-red-950 text-red-400 border border-red-500/30 text-xs font-bold uppercase tracking-wider">
           PAYMENT UNCOMPLETED
         </span>
-        <h1 className="text-3xl font-black uppercase tracking-tight text-red-300 mt-2">
-          PAYMENT COULD NOT BE COMPLETED
-        </h1>
+        <AnimatedHeading
+          as="h1"
+          text="PAYMENT COULD NOT BE COMPLETED"
+          className="text-3xl font-black uppercase tracking-tight text-red-300 mt-2"
+        />
         <p className="text-xs text-slate-400 max-w-md mx-auto">
           We could not verify payment for Order #NXH-{orderId}. The order remains unpaid in our system.
         </p>
@@ -47,6 +51,6 @@ export default function PaymentFailed() {
         </Link>
       </div>
 
-    </div>
+    </PageTransition>
   );
 }

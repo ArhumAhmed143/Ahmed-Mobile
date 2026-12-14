@@ -4,6 +4,8 @@ import { api } from '../services/api';
 import { formatCurrency } from '../utils/formatCurrency';
 import { CheckCircle2, ShoppingBag, Home, ShieldCheck, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
+import PageTransition from '../components/animations/PageTransition';
+import AnimatedHeading from '../components/AnimatedHeading';
 
 export default function OrderSuccess() {
   const { orderId } = useParams();
@@ -24,7 +26,7 @@ export default function OrderSuccess() {
   }, [orderId]);
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-10 sm:py-16 text-center space-y-6 sm:space-y-8">
+    <PageTransition className="max-w-3xl mx-auto px-4 py-10 sm:py-16 text-center space-y-6 sm:space-y-8">
       
       <motion.div
         initial={{ scale: 0.8, opacity: 0 }}
@@ -39,11 +41,13 @@ export default function OrderSuccess() {
         <span className="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[11px] sm:text-xs font-bold uppercase tracking-wider">
           ORDER CONFIRMED
         </span>
-        <h1 className="text-2xl sm:text-4xl font-black uppercase tracking-tight gold-gradient-text mt-2">
-          ORDER PLACED SUCCESSFULLY
-        </h1>
+        <AnimatedHeading
+          as="h1"
+          text="ORDER PLACED SUCCESSFULLY"
+          className="text-2xl sm:text-4xl font-black uppercase tracking-tight gold-gradient-text mt-2"
+        />
         <p className="text-xs text-slate-300 max-w-md mx-auto">
-          Thank you for shopping with Ahmed Moblie. Your accessories order has been safely registered in our system.
+          Thank you for shopping with Ahmed Mobile. Your accessories order has been safely registered in our system.
         </p>
       </div>
 
@@ -104,6 +108,6 @@ export default function OrderSuccess() {
         </Link>
       </div>
 
-    </div>
+    </PageTransition>
   );
 }

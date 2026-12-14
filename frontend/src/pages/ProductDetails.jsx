@@ -4,6 +4,8 @@ import { api } from '../services/api';
 import { useShop } from '../context/ShopContext';
 import ProductImage from '../components/ProductImage';
 import { formatCurrency } from '../utils/formatCurrency';
+import PageTransition from '../components/animations/PageTransition';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Star, 
   Heart, 
@@ -15,7 +17,7 @@ import {
   Minus, 
   ArrowLeft,
   AlertCircle,
-  RefreshCw
+  Check
 } from 'lucide-react';
 
 export default function ProductDetails() {
@@ -29,7 +31,8 @@ export default function ProductDetails() {
 
   const [selectedImage, setSelectedImage] = useState(null);
   const [quantity, setQuantity] = useState(1);
-  const [activeTab, setActiveTab] = useState('specs');
+  const [isAdded, setIsAdded] = useState(false);
+  const [wishlistPopped, setWishlistPopped] = useState(false);
   const [zoomPosition, setZoomPosition] = useState({ x: 50, y: 50 });
   const [isZooming, setIsZooming] = useState(false);
 
@@ -40,7 +43,6 @@ export default function ProductDetails() {
       const res = await api.getProductById(id);
       if (res.success && res.data) {
         setProduct(res.data);
-        // Initialize default primary image
         const primary = res.data.primary_image || res.data.image_url || res.data.image || (res.data.images && res.data.images[0]?.image_url);
         setSelectedImage(primary);
       } else {
@@ -60,21 +62,21 @@ export default function ProductDetails() {
 
   if (loading) {
     return (
-      <div className="max-w-7xl mx-auto px-6 py-20 text-center space-y-4">
-        <div className="w-8 h-8 border-2 border-[#D4AF37] border-t-transparent rounded-full animate-spin mx-auto" />
-        <p className="text-sm text-slate-400">Loading product details...</p>
+      <div className="max-w-7xl mx-auto px-6 py-24 text-center space-y-4">
+        <div className="w-10 h-10 border-2 border-violet-500 border-t-transparent rounded-full animate-spin mx-auto shadow-[0_0_20px_rgba(139,92,246,0.5)]" />
+        <p className="text-sm font-semibold text-slate-400">Loading product details...</p>
       </div>
     );
   }
 
   if (error || !product) {
     return (
-      <div className="max-w-md mx-auto px-6 py-20 text-center glass-card gold-border-glow rounded-3xl space-y-4">
-        <AlertCircle className="w-10 h-10 text-amber-400 mx-auto" />
+      <div className="max-w-md mx-auto px-6 py-20 text-center glass-card rounded-3xl space-y-4 border border-violet-500/30">
+        <AlertCircle className="w-10 h-10 text-violet-400 mx-auto" />
         <h3 className="text-lg font-bold text-slate-200">{error || 'Product Not Found'}</h3>
         <button
           onClick={() => navigate('/shop')}
-          className="px-6 py-2.5 rounded-xl gold-gradient-bg text-black font-bold text-xs uppercase tracking-wider inline-flex items-center gap-2"
+          className="btn-purple-cta"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Return to Shop</span>
@@ -109,36 +111,58 @@ export default function ProductDetails() {
     setZoomPosition({ x, y });
   };
 
-  const handleBuyNow = () => {
+  const handleAddToCart = () => {
     addToCart(product, quantity);
-    alert(`Added ${quantity}x ${product.name} to cart.`);
+    setIsAdded(true);
+    setTimeout(() => setIsAdded(false), 2000);
+  };
+
+  const handleWishlistToggle = (e) => {
+    e.preventDefault();
+    setWishlistPopped(true);
+    toggleWishlist(product.id);
+    setTimeout(() => setWishlistPopped(false), 500);
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-12 space-y-6 sm:space-y-12">
+    <PageTransition className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-12 space-y-6 sm:space-y-12">
       
-      {/* Back Button */}
-      <button
+      {/* Back Button with Micro-Interaction */}
+      <motion.button
+        whileHover={{ x: -4 }}
+        whileTap={{ scale: 0.97 }}
         onClick={() => navigate(-1)}
-        className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-amber-300 transition-colors"
+        className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-violet-300 transition-colors cursor-pointer"
       >
         <ArrowLeft className="w-4 h-4" />
         <span>Back to Products</span>
-      </button>
+      </motion.button>
 
       {/* Product Showcase */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
         
-        {/* Left Column: Product Graphic */}
+        {/* Left Column: Product Graphic Gallery */}
         <div className="lg:col-span-6 space-y-4">
-          <div className="glass-card gold-border-glow p-4 sm:p-8 rounded-2xl sm:rounded-3xl relative overflow-hidden">
+          <div className="glass-card p-4 sm:p-8 rounded-2xl sm:rounded-3xl relative overflow-hidden border border-violet-500/30 shadow-[0_0_35px_rgba(139,92,246,0.18)]">
             <div
-              className="relative"
+              className="relative overflow-hidden rounded-2xl"
               onMouseEnter={() => setIsZooming(Boolean(zoomImageSrc))}
               onMouseMove={handleImagePointerMove}
               onMouseLeave={() => setIsZooming(false)}
             >
-              <ProductImage imageUrl={currentMainImage} productId={product.id} category={categoryName} className="h-64 sm:h-80 md:h-96" iconSize={100} />
+              {/* Animated Main Image with Smooth Crossfade */}
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={currentMainImage}
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{ duration: 0.28, ease: 'easeOut' }}
+                >
+                  <ProductImage imageUrl={currentMainImage} productId={product.id} category={categoryName} className="h-64 sm:h-80 md:h-96" iconSize={100} />
+                </motion.div>
+              </AnimatePresence>
+
               {zoomImageSrc && (
                 <div
                   aria-hidden="true"
@@ -153,9 +177,9 @@ export default function ProductDetails() {
             </div>
 
             {/* Badges */}
-            <div className="absolute top-4 left-4 sm:top-6 sm:left-6 flex items-center gap-2">
+            <div className="absolute top-4 left-4 sm:top-6 sm:left-6 flex items-center gap-2 pointer-events-none z-10">
               {discount > 0 && (
-                <span className="px-2.5 py-1 rounded-lg gold-gradient-bg text-black font-black text-[11px] sm:text-xs uppercase tracking-wider">
+                <span className="px-2.5 py-1 rounded-lg bg-gradient-to-r from-violet-600 to-purple-700 text-white font-black text-[11px] sm:text-xs uppercase tracking-wider shadow-md">
                   -{discount}% OFF
                 </span>
               )}
@@ -167,21 +191,23 @@ export default function ProductDetails() {
             </div>
           </div>
 
-          {/* Real Uploaded Image Thumbnails Selector */}
+          {/* Real Uploaded Image Thumbnails Selector with Smooth Hover */}
           {imagesList.length > 0 && (
             <div className="grid grid-cols-4 gap-2 sm:gap-4">
               {imagesList.map((imgUrl, thumbIdx) => (
-                <div
+                <motion.div
                   key={thumbIdx}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
                   onClick={() => setSelectedImage(imgUrl)}
                   className={`glass-card p-1.5 sm:p-2 rounded-xl sm:rounded-2xl cursor-pointer transition-all border ${
                     (currentMainImage === imgUrl)
-                      ? 'border-amber-400 opacity-100 shadow-[0_0_15px_rgba(212,175,55,0.4)]'
-                      : 'border-amber-500/20 opacity-60 hover:opacity-100 hover:border-amber-500/40'
+                      ? 'border-violet-400 opacity-100 shadow-[0_0_15px_rgba(139,92,246,0.5)] scale-[1.02]'
+                      : 'border-violet-500/20 opacity-60 hover:opacity-100 hover:border-violet-500/50'
                   }`}
                 >
                   <ProductImage imageUrl={imgUrl} productId={product.id} category={categoryName} className="h-14 sm:h-16" iconSize={24} />
-                </div>
+                </motion.div>
               ))}
             </div>
           )}
@@ -191,7 +217,7 @@ export default function ProductDetails() {
         <div className="lg:col-span-6 space-y-6 sm:space-y-8">
           
           <div className="space-y-2 sm:space-y-3">
-            <span className="text-xs uppercase font-bold tracking-widest text-amber-400">
+            <span className="text-xs uppercase font-bold tracking-widest text-violet-400">
               {categoryName}
             </span>
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-100 tracking-tight">
@@ -199,9 +225,9 @@ export default function ProductDetails() {
             </h1>
 
             <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-slate-400 pt-1">
-              <div className="flex text-[#D4AF37]">
+              <div className="flex text-amber-400">
                 {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-[#D4AF37]" />
+                  <Star key={i} className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-amber-400" />
                 ))}
               </div>
               <span className="font-bold text-slate-200">{product.rating || 5.0} / 5.0</span>
@@ -210,11 +236,11 @@ export default function ProductDetails() {
           </div>
 
           {/* Pricing Box */}
-          <div className="glass-card gold-border-glow p-4 sm:p-6 rounded-2xl flex items-center justify-between">
+          <div className="glass-card p-4 sm:p-6 rounded-2xl flex items-center justify-between border border-violet-500/20">
             <div>
               <span className="text-[11px] sm:text-xs text-slate-500 font-bold uppercase tracking-wider block">Price</span>
               <div className="flex items-baseline gap-2 sm:gap-3 mt-1">
-                <span className="text-2xl sm:text-3xl font-black font-mono gold-gradient-text">
+                <span className="text-2xl sm:text-3xl font-black font-mono text-white">
                   {formatCurrency(price)}
                 </span>
                 {oldPrice > 0 && (
@@ -243,17 +269,17 @@ export default function ProductDetails() {
           <div className="space-y-4 pt-2">
             <div className="flex items-center gap-4">
               <span className="text-xs text-slate-400 font-bold uppercase tracking-wider">Quantity:</span>
-              <div className="flex items-center gap-3 glass-card gold-border-glow px-3 py-1.5 rounded-xl">
+              <div className="flex items-center gap-3 glass-card px-3 py-1.5 rounded-xl border border-violet-500/30">
                 <button
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                  className="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center transition-colors"
+                  className="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <Minus className="w-3.5 h-3.5" />
                 </button>
                 <span className="text-sm font-mono font-bold text-slate-100 px-2">{quantity}</span>
                 <button
                   onClick={() => setQuantity(quantity + 1)}
-                  className="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center transition-colors"
+                  className="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                 </button>
@@ -261,45 +287,59 @@ export default function ProductDetails() {
             </div>
 
             <div className="flex items-center gap-3 sm:gap-4 pt-2">
-              <button
-                onClick={() => addToCart(product, quantity)}
-                className="flex-1 py-3.5 sm:py-4 rounded-xl gold-gradient-bg text-black font-extrabold text-xs sm:text-sm uppercase tracking-wider shadow-[0_0_25px_rgba(212,175,55,0.4)] hover:shadow-[0_0_35px_rgba(212,175,55,0.6)] transition-all flex items-center justify-center gap-2"
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.96 }}
+                onClick={handleAddToCart}
+                className={`flex-1 py-3.5 sm:py-4 rounded-xl font-extrabold text-xs sm:text-sm uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg ${
+                  isAdded
+                    ? 'bg-emerald-500 text-white shadow-[0_0_25px_rgba(16,185,129,0.5)] border border-emerald-400'
+                    : 'bg-gradient-to-r from-violet-600 via-violet-500 to-violet-700 text-white shadow-[0_4px_20px_rgba(139,92,246,0.4)] hover:shadow-[0_6px_28px_rgba(139,92,246,0.6)] border border-violet-400/40'
+                }`}
               >
-                <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
-                <span>Add to Cart ({quantity})</span>
-              </button>
+                {isAdded ? (
+                  <>
+                    <Check className="w-5 h-5 stroke-[3]" />
+                    <span>Added to Cart ({quantity}) ✓</span>
+                  </>
+                ) : (
+                  <>
+                    <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
+                    <span>Add to Cart ({quantity})</span>
+                  </>
+                )}
+              </motion.button>
 
-              <button
-                onClick={(e) => {
-                  e.preventDefault();
-                  toggleWishlist(product.id);
-                }}
-                className={`p-3.5 sm:p-4 rounded-xl border transition-all ${
+              <motion.button
+                whileTap={{ scale: 0.8 }}
+                animate={wishlistPopped ? { scale: [1, 1.35, 1] } : { scale: 1 }}
+                onClick={handleWishlistToggle}
+                className={`p-3.5 sm:py-4 sm:px-4 rounded-xl border transition-all cursor-pointer ${
                   isWishlisted
-                    ? 'bg-amber-500/20 border-amber-500/50 text-amber-300'
-                    : 'glass-card gold-border-glow text-slate-400 hover:text-amber-300'
+                    ? 'bg-violet-500/25 border-violet-400/60 text-violet-300 shadow-[0_0_15px_rgba(139,92,246,0.3)]'
+                    : 'glass-card border-violet-500/20 text-slate-400 hover:text-violet-300 hover:border-violet-500/40'
                 }`}
                 title="Save to Wishlist"
               >
-                <Heart className={`w-4 h-4 sm:w-5 sm:h-5 ${isWishlisted ? 'fill-[#D4AF37] text-[#D4AF37]' : ''}`} />
-              </button>
+                <Heart className={`w-4 h-4 sm:w-5 sm:h-5 ${isWishlisted ? 'fill-violet-400 text-violet-400' : ''}`} />
+              </motion.button>
             </div>
           </div>
 
           {/* Trust Guarantees */}
-          <div className="grid grid-cols-3 gap-2 sm:gap-4 pt-6 border-t border-amber-500/20 text-center">
+          <div className="grid grid-cols-3 gap-2 sm:gap-4 pt-6 border-t border-violet-500/20 text-center">
             <div className="space-y-1">
-              <Truck className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 mx-auto" />
+              <Truck className="w-4 h-4 sm:w-5 sm:h-5 text-violet-400 mx-auto" />
               <span className="text-[10px] sm:text-xs font-bold uppercase text-slate-300 block">Fast Delivery</span>
               <span className="text-[9px] sm:text-[10px] text-slate-500 block">Express Shipping</span>
             </div>
             <div className="space-y-1">
-              <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 mx-auto" />
+              <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-violet-400 mx-auto" />
               <span className="text-[10px] sm:text-xs font-bold uppercase text-slate-300 block">1 Year Warranty</span>
               <span className="text-[9px] sm:text-[10px] text-slate-500 block">Official Guarantee</span>
             </div>
             <div className="space-y-1">
-              <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 mx-auto" />
+              <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5 text-violet-400 mx-auto" />
               <span className="text-[10px] sm:text-xs font-bold uppercase text-slate-300 block">7 Days Return</span>
               <span className="text-[9px] sm:text-[10px] text-slate-500 block">Hassle-Free Policy</span>
             </div>
@@ -309,6 +349,6 @@ export default function ProductDetails() {
 
       </div>
 
-    </div>
+    </PageTransition>
   );
 }

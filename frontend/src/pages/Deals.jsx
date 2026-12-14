@@ -5,6 +5,10 @@ import { useShop } from '../context/ShopContext';
 import { formatCurrency } from '../utils/formatCurrency';
 import ProductImage from '../components/ProductImage';
 import FlashDeals from '../components/FlashDeals';
+import { motion } from 'framer-motion';
+import PageTransition from '../components/animations/PageTransition';
+import { StaggerContainer, StaggerItem } from '../components/animations/StaggerContainer';
+import AnimatedHeading from '../components/AnimatedHeading';
 import { 
   Search, 
   ArrowUpDown, 
@@ -142,7 +146,7 @@ export default function Deals() {
   };
 
   return (
-    <div className="min-h-screen bg-[#08080A] text-slate-100 selection:bg-[#D4AF37] selection:text-black pb-24 lg:pb-12">
+    <PageTransition className="min-h-screen bg-[#08080A] text-slate-100 selection:bg-[#D4AF37] selection:text-black pb-24 lg:pb-12">
       <div className="max-w-[1650px] mx-auto px-4 sm:px-6 py-6 space-y-6">
         
         {/* 1. TOP HEADER BANNER: Dedicated Deals Title */}
@@ -155,9 +159,11 @@ export default function Deals() {
                 <Flame className="w-4 h-4 text-amber-400 fill-amber-400 animate-pulse" />
                 <span>EXCLUSIVE LIMITED-TIME OFFERS</span>
               </div>
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight gold-gradient-text">
-                TODAY'S SPECIAL DEALS
-              </h1>
+              <AnimatedHeading
+                as="h1"
+                text="TODAY'S SPECIAL DEALS"
+                className="text-3xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight gold-gradient-text"
+              />
               <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
                 Save big on premium tech gear, GaN chargers, audio headsets, smart watches, and luxury mobile accessories. All deal prices marked down up to 30% off!
               </p>
@@ -251,11 +257,11 @@ export default function Deals() {
             {/* Deals Grid */}
             {loading ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4">
-                {[1, 2, 3, 4, 5, 6].map(i => (
-                  <div key={i} className="glass-card gold-border-glow bg-[#0C0C10] p-4 rounded-2xl border border-amber-500/20 h-64 animate-pulse space-y-3">
-                    <div className="w-full h-32 bg-slate-800/80 rounded-xl" />
-                    <div className="h-3 bg-slate-800 rounded w-3/4" />
-                    <div className="h-3 bg-slate-800 rounded w-1/2" />
+                {[1, 2, 3, 4, 5, 6, 7, 8].map(i => (
+                  <div key={i} className="glass-card gold-border-glow bg-[#0C0C10] p-4 rounded-2xl border border-amber-500/20 h-64 space-y-3 relative overflow-hidden">
+                    <div className="w-full h-32 bg-slate-800/80 rounded-xl skeleton-shimmer" />
+                    <div className="h-3 bg-slate-800 rounded w-3/4 skeleton-shimmer" />
+                    <div className="h-3 bg-slate-800 rounded w-1/2 skeleton-shimmer" />
                   </div>
                 ))}
               </div>
@@ -265,7 +271,7 @@ export default function Deals() {
                 <h3 className="text-base font-bold text-slate-200">{error}</h3>
                 <button
                   onClick={fetchDeals}
-                  className="px-6 py-2.5 rounded-xl gold-gradient-bg text-black font-bold text-xs uppercase tracking-wider inline-flex items-center gap-2"
+                  className="px-6 py-2.5 rounded-xl gold-gradient-bg text-black font-bold text-xs uppercase tracking-wider inline-flex items-center gap-2 hover:brightness-110 active:scale-95 transition-all"
                 >
                   <RefreshCw className="w-4 h-4" />
                   <span>Try Again</span>
@@ -280,13 +286,13 @@ export default function Deals() {
                 </p>
                 <Link
                   to="/shop"
-                  className="px-6 py-2.5 rounded-xl gold-gradient-bg text-black font-extrabold text-xs uppercase tracking-wider inline-block shadow-md hover:shadow-lg transition-all"
+                  className="px-6 py-2.5 rounded-xl gold-gradient-bg text-black font-extrabold text-xs uppercase tracking-wider inline-block shadow-md hover:shadow-lg transition-all active:scale-95"
                 >
                   Explore Full Catalog
                 </Link>
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4">
+              <StaggerContainer className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4">
                 {products.map(product => {
                   const price = Number(product.price) || 0;
                   const oldPrice = Number(product.old_price || product.oldPrice) || 0;
@@ -296,72 +302,75 @@ export default function Deals() {
                   const inCartQty = cart.find(item => item.product.id === product.id)?.quantity || 0;
 
                   return (
-                    <div 
-                      key={product.id} 
-                      className="glass-card gold-border-glow bg-[#0C0C10] rounded-2xl p-4 border border-amber-500/20 shadow-md hover:shadow-[0_0_20px_rgba(212,175,55,0.25)] transition-all duration-300 flex flex-col justify-between group relative"
-                    >
-                      
-                      {/* Top Discount Badge Overlay */}
-                      {discount > 0 && (
-                        <div className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-lg gold-gradient-bg text-black font-black text-[10px] uppercase tracking-wider shadow-md">
-                          -{discount}% OFF
-                        </div>
-                      )}
-
-                      <div>
-                        {/* Product Image Link */}
-                        <Link to={`/product/${product.id}`} className="block mb-3 relative group-hover:scale-105 transition-transform duration-300">
-                          <ProductImage imageUrl={imageUrl} productId={product.id} category={categoryName} className="h-36" iconSize={40} />
-                          {inCartQty > 0 && (
-                            <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-mono font-bold border border-amber-500/40 shadow-sm backdrop-blur-sm">
-                              {inCartQty} in cart
-                            </span>
-                          )}
-                        </Link>
-
-                        {/* Category & Title */}
-                        <div className="space-y-1">
-                          <span className="text-[10px] font-extrabold text-amber-400/90 uppercase tracking-widest block">
-                            {categoryName}
-                          </span>
-                          <Link to={`/product/${product.id}`}>
-                            <h3 className="text-xs font-bold text-slate-100 line-clamp-1 group-hover:text-amber-300 transition-colors">
-                              {product.name}
-                            </h3>
-                          </Link>
-                          <div className="flex items-center gap-1 text-[11px] text-slate-400">
-                            <Star className="w-3 h-3 fill-[#D4AF37] text-[#D4AF37]" />
-                            <span className="font-bold text-slate-200">{product.rating || 4.9}</span>
+                    <StaggerItem key={product.id}>
+                      <motion.div 
+                        whileHover={{ y: -4, transition: { duration: 0.2 } }}
+                        className="glass-card gold-border-glow bg-[#0C0C10] rounded-2xl p-4 border border-amber-500/20 shadow-md hover:shadow-[0_0_20px_rgba(212,175,55,0.25)] transition-all duration-300 flex flex-col justify-between group relative h-full"
+                      >
+                        
+                        {/* Top Discount Badge Overlay */}
+                        {discount > 0 && (
+                          <div className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-lg gold-gradient-bg text-black font-black text-[10px] uppercase tracking-wider shadow-md">
+                            -{discount}% OFF
                           </div>
-                        </div>
-                      </div>
+                        )}
 
-                      {/* Clear Pricing & POS Add Button */}
-                      <div className="pt-3 border-t border-amber-500/10 flex items-center justify-between gap-2 mt-3">
                         <div>
-                          <div className="text-sm font-black font-mono text-amber-200">
-                            {formatCurrency(price)}
-                          </div>
-                          {oldPrice > 0 && (
-                            <div className="text-[10px] text-slate-500 line-through font-mono">
-                              {formatCurrency(oldPrice)}
+                          {/* Product Image Link */}
+                          <Link to={`/product/${product.id}`} className="block mb-3 relative group-hover:scale-105 transition-transform duration-300">
+                            <ProductImage imageUrl={imageUrl} productId={product.id} category={categoryName} className="h-36" iconSize={40} />
+                            {inCartQty > 0 && (
+                              <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-mono font-bold border border-amber-500/40 shadow-sm backdrop-blur-sm">
+                                {inCartQty} in cart
+                              </span>
+                            )}
+                          </Link>
+
+                          {/* Category & Title */}
+                          <div className="space-y-1">
+                            <span className="text-[10px] font-extrabold text-amber-400/90 uppercase tracking-widest block">
+                              {categoryName}
+                            </span>
+                            <Link to={`/product/${product.id}`}>
+                              <h3 className="text-xs font-bold text-slate-100 line-clamp-1 group-hover:text-amber-300 transition-colors">
+                                {product.name}
+                              </h3>
+                            </Link>
+                            <div className="flex items-center gap-1 text-[11px] text-slate-400">
+                              <Star className="w-3 h-3 fill-[#D4AF37] text-[#D4AF37]" />
+                              <span className="font-bold text-slate-200">{product.rating || 4.9}</span>
                             </div>
-                          )}
+                          </div>
                         </div>
 
-                        <button
-                          onClick={() => addToCart(product, 1)}
-                          className="w-9 h-9 rounded-xl gold-gradient-bg text-black hover:shadow-[0_0_15px_rgba(212,175,55,0.5)] flex items-center justify-center transition-all shadow-md active:scale-95 shrink-0 font-black"
-                          title="Add item to cart"
-                        >
-                          <Plus className="w-4 h-4 stroke-[3]" />
-                        </button>
-                      </div>
+                        {/* Clear Pricing & POS Add Button */}
+                        <div className="pt-3 border-t border-amber-500/10 flex items-center justify-between gap-2 mt-3">
+                          <div>
+                            <div className="text-sm font-black font-mono text-amber-200">
+                              {formatCurrency(price)}
+                            </div>
+                            {oldPrice > 0 && (
+                              <div className="text-[10px] text-slate-500 line-through font-mono">
+                                {formatCurrency(oldPrice)}
+                              </div>
+                            )}
+                          </div>
 
-                    </div>
+                          <motion.button
+                            whileTap={{ scale: 0.9 }}
+                            onClick={() => addToCart(product, 1)}
+                            className="w-9 h-9 rounded-xl gold-gradient-bg text-black hover:shadow-[0_0_15px_rgba(212,175,55,0.5)] flex items-center justify-center transition-all shadow-md active:scale-95 shrink-0 font-black cursor-pointer"
+                            title="Add item to cart"
+                          >
+                            <Plus className="w-4 h-4 stroke-[3]" />
+                          </motion.button>
+                        </div>
+
+                      </motion.div>
+                    </StaggerItem>
                   );
                 })}
-              </div>
+              </StaggerContainer>
             )}
 
           </div>
@@ -454,6 +463,6 @@ export default function Deals() {
         </div>
 
       </div>
-    </div>
+    </PageTransition>
   );
 }

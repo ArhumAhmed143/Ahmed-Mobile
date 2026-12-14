@@ -248,7 +248,7 @@ export const REVIEWS = [
     role: 'Verified Buyer',
     rating: 5,
     date: '1 week ago',
-    comment: 'Ahmed Moblie is hands down the best store for premium accessories. The Ultra Smart Watch 9 looks like a luxury timepiece!',
+    comment: 'Ahmed Mobile is hands down the best store for premium accessories. The Ultra Smart Watch 9 looks like a luxury timepiece!',
     productName: 'Ultra Smart Watch 9 Gold Edition'
   },
   {

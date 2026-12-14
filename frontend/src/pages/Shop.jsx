@@ -4,6 +4,9 @@ import { api } from '../services/api';
 import { useShop } from '../context/ShopContext';
 import { formatCurrency } from '../utils/formatCurrency';
 import ProductImage from '../components/ProductImage';
+import { motion, AnimatePresence } from 'framer-motion';
+import PageTransition from '../components/animations/PageTransition';
+import { StaggerContainer, StaggerItem } from '../components/animations/StaggerContainer';
 import { 
   Search, 
   ArrowUpDown, 
@@ -41,6 +44,10 @@ function getCategoryIcon(catName = '') {
   return <Layers className="w-4 h-4 text-amber-400" />;
 }
 
+function normalizeCategory(value) {
+  return String(value || '').trim().toLowerCase();
+}
+
 export default function Shop() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -70,6 +77,24 @@ export default function Shop() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const normalizedSelectedCategory = normalizeCategory(selectedCategory);
+  const isAllProducts = !normalizedSelectedCategory || normalizedSelectedCategory === 'all';
+  const selectedCategoryRecord = categories.find(category =>
+    [category.name, category.slug, category.id, category._id]
+      .some(value => normalizeCategory(value) === normalizedSelectedCategory)
+  );
+  const activeCategoryName = normalizeCategory(selectedCategoryRecord?.name || selectedCategory);
+  const visibleProducts = isAllProducts
+    ? products
+    : products.filter(product => {
+        const productCategoryRecord = categories.find(category =>
+          String(category.id || category._id) === String(product.category_id)
+        );
+        const productCategory = normalizeCategory(
+          product.category_name || product.category || productCategoryRecord?.name
+        );
+        return productCategory === activeCategoryName || productCategory === normalizedSelectedCategory;
+      });
 
   // Sync state with URL search params
   useEffect(() => {
@@ -94,7 +119,7 @@ export default function Shop() {
     try {
       const params = {};
       if (searchTerm) params.search = searchTerm;
-      if (selectedCategory && selectedCategory !== 'All') params.category = selectedCategory;
+      if (!isAllProducts) params.category = selectedCategory;
       if (priceMax < 50000) params.maxPrice = priceMax;
       if (sortBy) params.sort = sortBy;
 
@@ -140,7 +165,7 @@ export default function Shop() {
   };
 
   return (
-    <div className="min-h-screen bg-[#08080A] text-slate-100 selection:bg-[#D4AF37] selection:text-black pb-24 lg:pb-12">
+    <PageTransition className="min-h-screen bg-[#08080A] text-slate-100 selection:bg-violet-500 selection:text-black pb-24 lg:pb-12">
       
       <div className="max-w-[1650px] mx-auto px-4 sm:px-6 py-6 space-y-6">
         
@@ -151,23 +176,28 @@ export default function Shop() {
             {/* All Products Button */}
             <button
               onClick={() => handleCategorySelect('All')}
+              data-category="all"
+              aria-pressed={isAllProducts}
               className={`px-5 py-2.5 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all whitespace-nowrap flex items-center gap-2 border ${
-                selectedCategory === 'All'
+                isAllProducts
                   ? 'gold-gradient-bg text-black border-amber-400 shadow-[0_0_15px_rgba(212,175,55,0.4)] scale-[1.02]'
                   : 'bg-slate-900/90 text-slate-300 border-amber-500/20 hover:border-amber-400/50 hover:text-amber-300'
               }`}
             >
-              <Grid className={`w-4 h-4 ${selectedCategory === 'All' ? 'text-black' : 'text-amber-400'}`} />
+              <Grid className={`w-4 h-4 ${isAllProducts ? 'text-black' : 'text-amber-400'}`} />
               <span>All Products</span>
             </button>
 
             {/* Dynamic Category Buttons */}
             {categories.map(cat => {
-              const isActive = selectedCategory.toLowerCase() === cat.name.toLowerCase() || selectedCategory.toLowerCase() === cat.slug.toLowerCase();
+              const isActive = [cat.name, cat.slug, cat.id, cat._id]
+                .some(value => normalizeCategory(value) === normalizedSelectedCategory);
               return (
                 <button
                   key={cat.id}
                   onClick={() => handleCategorySelect(cat.name)}
+                  data-category={normalizeCategory(cat.slug || cat.name)}
+                  aria-pressed={isActive}
                   className={`px-5 py-2.5 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all whitespace-nowrap flex items-center gap-2 border ${
                     isActive
                       ? 'gold-gradient-bg text-black border-amber-400 shadow-[0_0_15px_rgba(212,175,55,0.4)] scale-[1.02]'
@@ -212,7 +242,7 @@ export default function Shop() {
               {/* Sorting & Item Count */}
               <div className="flex items-center gap-3 w-full sm:w-auto shrink-0 justify-between sm:justify-end">
                 <div className="text-xs font-bold text-slate-400 font-mono">
-                  {products.length} {products.length === 1 ? 'item' : 'items'}
+                  {visibleProducts.length} {visibleProducts.length === 1 ? 'item' : 'items'}
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -236,42 +266,45 @@ export default function Shop() {
             {loading ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4">
                 {[1, 2, 3, 4, 5, 6, 7, 8].map(i => (
-                  <div key={i} className="glass-card gold-border-glow bg-[#0C0C10] p-4 rounded-2xl border border-amber-500/20 h-64 animate-pulse space-y-3">
-                    <div className="w-full h-32 bg-slate-800/80 rounded-xl" />
-                    <div className="h-3 bg-slate-800 rounded w-3/4" />
-                    <div className="h-3 bg-slate-800 rounded w-1/2" />
+                  <div key={i} className="glass-card bg-[#12121e] p-4 rounded-2xl border border-violet-500/20 h-64 relative overflow-hidden space-y-3">
+                    <div className="w-full h-32 rounded-xl skeleton-shimmer" />
+                    <div className="h-3 rounded skeleton-shimmer w-3/4" />
+                    <div className="h-3 rounded skeleton-shimmer w-1/2" />
                   </div>
                 ))}
               </div>
             ) : error ? (
-              <div className="glass-card gold-border-glow bg-[#0C0C10] p-12 text-center rounded-2xl border border-amber-500/20 shadow-md space-y-4">
-                <AlertCircle className="w-10 h-10 text-amber-400 mx-auto" />
+              <div className="glass-card bg-[#12121e] p-12 text-center rounded-2xl border border-violet-500/20 shadow-md space-y-4">
+                <AlertCircle className="w-10 h-10 text-violet-400 mx-auto" />
                 <h3 className="text-base font-bold text-slate-200">{error}</h3>
                 <button
                   onClick={fetchProducts}
-                  className="px-6 py-2.5 rounded-xl gold-gradient-bg text-black font-bold text-xs uppercase tracking-wider inline-flex items-center gap-2 hover:shadow-[0_0_20px_rgba(212,175,55,0.4)]"
+                  className="btn-purple-cta"
                 >
                   <RefreshCw className="w-4 h-4" />
                   <span>Try Again</span>
                 </button>
               </div>
-            ) : products.length === 0 ? (
-              <div className="glass-card gold-border-glow bg-[#0C0C10] p-16 text-center rounded-2xl border border-amber-500/20 shadow-md space-y-4">
-                <Search className="w-12 h-12 text-amber-400/40 mx-auto" />
+            ) : visibleProducts.length === 0 ? (
+              <div className="glass-card bg-[#12121e] p-16 text-center rounded-2xl border border-violet-500/20 shadow-md space-y-4">
+                <Search className="w-12 h-12 text-violet-400/40 mx-auto" />
                 <h3 className="text-lg font-bold text-slate-200">No products found in this category</h3>
                 <p className="text-xs text-slate-400 max-w-sm mx-auto">
                   We couldn't find any products matching your search term or category filter.
                 </p>
                 <button
                   onClick={() => handleCategorySelect('All')}
-                  className="px-6 py-2.5 rounded-xl gold-gradient-bg text-black font-extrabold text-xs uppercase tracking-wider inline-block hover:shadow-[0_0_20px_rgba(212,175,55,0.4)]"
+                  className="btn-purple-cta"
                 >
                   View All Products
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4">
-                {products.map(product => {
+              <StaggerContainer
+                staggerDelay={0.05}
+                className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4"
+              >
+                {visibleProducts.map(product => {
                   const price = Number(product.price) || 0;
                   const oldPrice = Number(product.old_price || product.oldPrice) || 0;
                   const categoryName = product.category_name || product.category || 'Tech';
@@ -279,65 +312,71 @@ export default function Shop() {
                   const inCartQty = cart.find(item => item.product.id === product.id)?.quantity || 0;
 
                   return (
-                    <div 
-                      key={product.id} 
-                      className="glass-card gold-border-glow bg-[#0C0C10] rounded-2xl p-4 border border-amber-500/20 shadow-md hover:shadow-[0_0_20px_rgba(212,175,55,0.2)] transition-all duration-300 flex flex-col justify-between group relative"
-                    >
-                      {/* Product Image Clickable Link */}
-                      <div>
-                        <Link to={`/product/${product.id}`} className="block mb-3 relative group-hover:scale-105 transition-transform duration-300">
-                          <ProductImage imageUrl={imageUrl} productId={product.id} category={categoryName} className="h-36" iconSize={40} />
-                          {inCartQty > 0 && (
-                            <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-mono font-bold border border-amber-500/40 shadow-sm backdrop-blur-sm">
-                              {inCartQty} in cart
-                            </span>
-                          )}
-                        </Link>
-
-                        {/* Category & Title */}
-                        <div className="space-y-1">
-                          <span className="text-[10px] font-extrabold text-amber-400/90 uppercase tracking-widest block">
-                            {categoryName}
-                          </span>
-                          <Link to={`/product/${product.id}`}>
-                            <h3 className="text-xs font-bold text-slate-100 line-clamp-1 group-hover:text-amber-300 transition-colors">
-                              {product.name}
-                            </h3>
-                          </Link>
-                          <div className="flex items-center gap-1 text-[11px] text-slate-400">
-                            <Star className="w-3 h-3 fill-[#D4AF37] text-[#D4AF37]" />
-                            <span className="font-bold text-slate-200">{product.rating || 5.0}</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Pricing & POS Instant Add Button */}
-                      <div className="pt-3 border-t border-amber-500/10 flex items-center justify-between gap-2 mt-3">
+                    <StaggerItem key={product.id}>
+                      <motion.div 
+                        whileHover={{ y: -5, boxShadow: '0 12px 28px rgba(139, 92, 246, 0.22)' }}
+                        transition={{ duration: 0.25 }}
+                        data-category={normalizeCategory(categoryName)}
+                        className="glass-card bg-[#12121e] rounded-2xl p-4 border border-violet-500/20 shadow-md hover:border-violet-400/50 transition-all duration-300 flex flex-col justify-between group relative h-full"
+                      >
+                        {/* Product Image Clickable Link */}
                         <div>
-                          <div className="text-sm font-black font-mono text-amber-200">
-                            {formatCurrency(price)}
-                          </div>
-                          {oldPrice > 0 && (
-                            <div className="text-[10px] text-slate-500 line-through font-mono">
-                              {formatCurrency(oldPrice)}
+                          <Link to={`/product/${product.id}`} className="block mb-3 relative group-hover:scale-105 transition-transform duration-300">
+                            <ProductImage imageUrl={imageUrl} productId={product.id} category={categoryName} className="h-36" iconSize={40} />
+                            {inCartQty > 0 && (
+                              <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-violet-500/25 text-violet-200 text-[10px] font-mono font-bold border border-violet-400/40 shadow-sm backdrop-blur-sm">
+                                {inCartQty} in cart
+                              </span>
+                            )}
+                          </Link>
+
+                          {/* Category & Title */}
+                          <div className="space-y-1">
+                            <span className="text-[10px] font-extrabold text-violet-400 uppercase tracking-widest block">
+                              {categoryName}
+                            </span>
+                            <Link to={`/product/${product.id}`}>
+                              <h3 className="text-xs font-bold text-slate-100 line-clamp-1 group-hover:text-violet-300 transition-colors">
+                                {product.name}
+                              </h3>
+                            </Link>
+                            <div className="flex items-center gap-1 text-[11px] text-slate-400">
+                              <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                              <span className="font-bold text-slate-200">{product.rating || 5.0}</span>
                             </div>
-                          )}
+                          </div>
                         </div>
 
-                        {/* PLUS Button for instant cart addition */}
-                        <button
-                          onClick={() => addToCart(product, 1)}
-                          className="w-9 h-9 rounded-xl gold-gradient-bg text-black hover:shadow-[0_0_15px_rgba(212,175,55,0.5)] flex items-center justify-center transition-all shadow-md active:scale-95 shrink-0 font-black"
-                          title="Add item to cart"
-                        >
-                          <Plus className="w-4 h-4 stroke-[3]" />
-                        </button>
-                      </div>
+                        {/* Pricing & POS Instant Add Button */}
+                        <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2 mt-3">
+                          <div>
+                            <div className="text-sm font-black font-mono text-white">
+                              {formatCurrency(price)}
+                            </div>
+                            {oldPrice > 0 && (
+                              <div className="text-[10px] text-slate-400 line-through font-mono">
+                                {formatCurrency(oldPrice)}
+                              </div>
+                            )}
+                          </div>
 
-                    </div>
+                          {/* PLUS Button with micro-interaction */}
+                          <motion.button
+                            whileHover={{ scale: 1.12 }}
+                            whileTap={{ scale: 0.9 }}
+                            onClick={() => addToCart(product, 1)}
+                            className="w-9 h-9 rounded-xl bg-violet-600 hover:bg-violet-500 text-white flex items-center justify-center transition-all shadow-[0_2px_10px_rgba(139,92,246,0.4)] hover:shadow-[0_4px_16px_rgba(139,92,246,0.6)] shrink-0 font-black cursor-pointer border border-violet-400/40"
+                            title="Add item to cart"
+                          >
+                            <Plus className="w-4 h-4 stroke-[3]" />
+                          </motion.button>
+                        </div>
+
+                      </motion.div>
+                    </StaggerItem>
                   );
                 })}
-              </div>
+              </StaggerContainer>
             )}
 
           </div>
@@ -522,6 +561,6 @@ export default function Shop() {
         </div>
       )}
 
-    </div>
+    </PageTransition>
   );
 }
