@@ -6,7 +6,7 @@ import AnimatedHeading from '../components/AnimatedHeading';
 import PageTransition from '../components/animations/PageTransition';
 import { StaggerContainer, StaggerItem } from '../components/animations/StaggerContainer';
 
-const whatsappNumber = String(import.meta.env.VITE_WHATSAPP_NUMBER || '923355708704').replace(/\D/g, '');
+const whatsappNumber = String(import.meta.env.VITE_WHATSAPP_NUMBER || '923140576843').replace(/\D/g, '');
 const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent('Hi Ahmed Mobile, I would like to know more about your services.')}`;
 
 const trustPoints = ['Genuine Products', 'Expert Technicians', '100% Genuine Gear', 'Fast Turnaround'];
@@ -129,7 +129,7 @@ export default function About() {
           </p>
           <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="btn-white-cta group">
             <MessageCircle className="h-5 w-5 transition-transform group-hover:scale-110" /> 
-            <span>Contact Us on WhatsApp (+92 3140576843)</span>
+            <span>Contact Us on WhatsApp (+92 314 0576843)</span>
           </a>
         </div>
       </motion.section>

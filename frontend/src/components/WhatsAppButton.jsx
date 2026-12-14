@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-const whatsappNumber = String(import.meta.env.VITE_WHATSAPP_NUMBER || '923355708704').replace(/\D/g, '');
+const whatsappNumber = String(import.meta.env.VITE_WHATSAPP_NUMBER || '923140576843').replace(/\D/g, '');
 const whatsappMessage = "Hello Ahmed Mobile! I'm interested in your products. Can you help me?";
 const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`;
 

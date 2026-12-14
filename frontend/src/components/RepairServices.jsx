@@ -3,7 +3,7 @@ import { ArrowRight, Wrench } from 'lucide-react';
 import { motion } from 'framer-motion';
 import AnimatedHeading from './AnimatedHeading';
 
-const whatsappNumber = String(import.meta.env.VITE_WHATSAPP_NUMBER || '923355708704').replace(/\D/g, '');
+const whatsappNumber = String(import.meta.env.VITE_WHATSAPP_NUMBER || '923140576843').replace(/\D/g, '');
 const repairUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent('Hi Ahmed Mobile, I would like to book a repair.')}`;
 
 export default function RepairServices() {

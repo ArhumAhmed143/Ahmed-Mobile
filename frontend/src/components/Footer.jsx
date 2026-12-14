@@ -97,9 +97,9 @@ export default function Footer() {
               <Mail className="h-4 w-4 text-violet-400 shrink-0" />
               <span>ahmedghulam622@gmail.com</span>
             </a>
-            <a href="tel:+923355708704" className="flex items-center gap-2 hover:text-violet-300">
+            <a href="tel:+923140576843" className="flex items-center gap-2 hover:text-violet-300">
               <Phone className="h-4 w-4 text-violet-400 shrink-0" />
-              <span>+92 3355708704</span>
+              <span>+92 314 0576843</span>
             </a>
           </div>
         </div>

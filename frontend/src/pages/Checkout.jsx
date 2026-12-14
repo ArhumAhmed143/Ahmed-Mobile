@@ -30,12 +30,12 @@ export default function Checkout() {
   // ====== MERCHANT PAYMENT DETAILS ======
   const MERCHANT = {
     jazzcash: {
-      number: '03355708704',
+      number: '03140576843',
       name: 'Muhammad Ahmed',
       label: 'JazzCash'
     },
     easypaisa: {
-      number: '03355708704',
+      number: '03140576843',
       name: 'Muhammad Ahmed',
       label: 'EasyPaisa'
     }
